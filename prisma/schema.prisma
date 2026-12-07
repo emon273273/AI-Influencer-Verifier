@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  INSTAGRAM
+  FACEBOOK
+}
+
+enum Verdict {
+  HIRE
+  CAUTION
+  SKIP
+}
+
+enum AuditStatus {
+  SHORTLISTED
+  CONTACTED
+  HIRED
+  REJECTED
+}
+
+model BrandProfile {
+  id             String     @id @default(cuid())
+  name           String
+  category       String?
+  targetAudience String?
+  tone           String?
+  tabooTopics    String[]
+  competitors    String[]
+  campaigns      Campaign[]
+  audits         Audit[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Campaign {
+  id             String        @id @default(cuid())
+  name           String
+  brandProfileId String?
+  brandProfile   BrandProfile? @relation(fields: [brandProfileId], references: [id], onDelete: SetNull)
+  audits         Audit[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([brandProfileId])
+}
+
+model Creator {
+  id            String   @id @default(cuid())
+  platform      Platform
+  handle        String
+  displayName   String?
+  profileUrl    String?
+  followerCount Int?
+  audits        Audit[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([platform, handle])
+}
+
+model Audit {
+  id                  String        @id @default(cuid())
+  creatorId           String
+  creator             Creator       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  brandProfileId      String?
+  brandProfile        BrandProfile? @relation(fields: [brandProfileId], references: [id], onDelete: SetNull)
+  campaignId          String?
+  campaign            Campaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  verdict             Verdict
+  compositeScore      Int
+  authenticityScore   Float?
+  purchaseIntentScore Float?
+  nicheFitScore       Float?
+  brandSafetyStatus   String?
+  status              AuditStatus   @default(SHORTLISTED)
+  evidence            Json?
+  auditedAt           DateTime      @default(now())
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([creatorId])
+  @@index([brandProfileId])
+  @@index([campaignId])
+  @@index([auditedAt])
+}
