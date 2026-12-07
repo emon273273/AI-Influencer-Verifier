@@ -18,6 +18,23 @@ creators, built against the project PRD in this folder.
   component props (missing `placeholder` / pointer-capture props). Likewise,
   Prisma is pinned to 6.19.3 (client + CLI must match).
 
+## AI Agent Setup
+
+This repo uses the same controlled AI-agent workflow as the pharmacy
+projects:
+
+- [AGENTS.md](/home/emon/Documents/emonsss/influencers/AGENTS.md) — project
+  guide and critical rules (plan first → wait for "go", ask before creating
+  a feature branch / never work on `main`, protected common UI, Playwright
+  opt-in only, commit/push/PR/merge only with explicit approval, never kill
+  a running dev server)
+- [prompt.json](/home/emon/Documents/emonsss/influencers/prompt.json) — the
+  per-task agent file: put the task text in its top-level `"prompt"` field
+  and send it to the agent
+- [docs/design.md](/home/emon/Documents/emonsss/influencers/docs/design.md) —
+  UI/UX design system for the Material Tailwind common UI layer
+- `skills/system/run-workflow/SKILL.md` — dynamic workflow skill
+
 ## Getting started
 
 ```bash
